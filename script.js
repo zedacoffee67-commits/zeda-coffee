@@ -256,6 +256,54 @@ $("#loginForm").onsubmit=e=>{
   $("#orderName").value=user.name;$("#orderPhone").value=user.phone;
   closeModal("#loginModal");toast(text("تم حفظ بياناتك ✓","Your details were saved ✓"));
 };
+// Save customer orders to Supabase
+const SUPABASE_URL = "https://hghsximzjbkjpsazprzj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yEClpjVIWwolCvbVXtjs-Q_nKpULX6S";
+
+async function saveOrderToSupabase(order) {
+  const payload = {
+    order_number: order.orderNo,
+    invoice_number: order.invoiceNo,
+    customer_name: order.customer.name,
+    customer_phone: order.customer.phone,
+    customer_email: order.customer.email || null,
+    customer_address: order.fulfilment === "delivery" ? order.address : null,
+    fulfilment: order.fulfilment,
+    pickup_branch: order.fulfilment === "pickup" ? order.branch : null,
+    items: order.items.map(i => ({
+      name: i.name,
+      weight: i.weight,
+      quantity: i.qty,
+      unit_price: i.unitPrice,
+      line_total: i.lineTotal
+    })),
+    subtotal: order.total,
+    shipping_fee: 0,
+    total: order.total,
+    payment_method: order.payment,
+    customer_notes: order.notes || null,
+    status: order.status,
+    created_at: order.createdAt
+  };
+
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/orders`, {
+    method: "POST",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const error = await response.text();
+    throw new Error(error);
+  }
+
+  return await response.json();
+}
 $("#checkoutForm").onsubmit=async e=>{
   e.preventDefault();
   if(!cart.length)return toast(text("السلة فارغة","Your cart is empty"));
@@ -265,8 +313,8 @@ $("#checkoutForm").onsubmit=async e=>{
   submitButton.textContent=text("جارٍ إرسال الطلب...","Sending order...");
   try{
     const {order,msg}=createOrderFromCheckout();
-    await sendOrderEmail(order,msg);
-    closeModal("#checkoutModal");
+await saveOrderToSupabase(order);
+sendOrderEmail(order,msg).catch(error => console.error("Email error:",error));    closeModal("#checkoutModal");
     cart=[];save();renderCart();
     toast(`${text("تم إرسال طلبك بنجاح إلى المتجر","Your order was emailed to the store")} — ${order.orderNo}`);
   }catch(error){
