@@ -169,7 +169,27 @@
     </div>
   </div>
 </section>
-
+<section class="section tracking-section" id="tracking">
+  <div class="contact-box">
+    <div>
+      <div class="section-label">05 — تتبع الطلب</div>
+      <h2>تابع طلبك<br><em>من زيدا.</em></h2>
+      <p class="muted">اكتب رقم الطلب ورقم الموبايل لمعرفة حالة طلبك.</p>
+    </div>
+    <form id="trackingForm">
+      <label>
+        <span>رقم الطلب</span>
+        <input id="trackingOrderNumber" required placeholder="مثال: ZEDA-123456">
+      </label>
+      <label>
+        <span>رقم الموبايل</span>
+        <input id="trackingPhone" type="tel" required placeholder="01xxxxxxxxx">
+      </label>
+      <button class="btn primary full" type="submit">تتبع الطلب</button>
+      <div id="trackingResult" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
 <section class="section contact-section" id="contact">
   <div class="contact-box reveal">
     <div>
