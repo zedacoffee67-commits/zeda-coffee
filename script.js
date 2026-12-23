@@ -291,8 +291,7 @@ async function saveOrderToSupabase(order) {
     headers: {
       "apikey": SUPABASE_KEY,
       "Content-Type": "application/json",
-      "Prefer": "return=representation"
-    },
+"Prefer": "return=minimal"    },
     body: JSON.stringify(payload)
   });
 
