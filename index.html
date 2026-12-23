@@ -306,8 +306,15 @@
         <p data-i18n="ownerLoginDesc">أدخل رمز الدخول لعرض الطلبات.</p>
       </div>
       <form id="ownerLoginForm" class="owner-login-form">
-        <label><span data-i18n="ownerPin">رمز الدخول</span><input id="ownerPinInput" type="password" inputmode="numeric" autocomplete="current-password" required></label>
-        <button class="btn primary full" type="submit" data-i18n="ownerLoginAction">دخول لوحة التحكم</button>
+<label>
+  <span>البريد الإلكتروني</span>
+  <input id="ownerEmailInput" type="email" autocomplete="username" required>
+</label>
+<label>
+  <span>كلمة المرور</span>
+  <input id="ownerPasswordInput" type="password" autocomplete="current-password" required>
+</label>
+    <button class="btn primary full" type="submit" data-i18n="ownerLoginAction">دخول لوحة التحكم</button>
         <p class="owner-error" id="ownerLoginError" aria-live="polite"></p>
       </form>
     </div>
