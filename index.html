@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="ZEDA COFFEE — قهوة بطابع مختلف.">
+<title>ZEDA COFFEE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-mark"><img src="Logo 2.jpeg" alt="ZEDA COFFEE"></div>
+  <span>ZEDA COFFEE</span>
+</div>
+
+<header class="header" id="header">
+  <a href="#home" class="brand"><img src="Logo 2.jpeg" alt="ZEDA Coffee Logo"></a>
+
+  <nav class="nav" id="nav">
+    <a href="#home" data-i18n="home">الرئيسية</a>
+    <a href="#story" data-i18n="story">قصتنا</a>
+    <a href="#products" data-i18n="products">المنتجات</a>
+    <a href="#experience" data-i18n="experience">تجربة زيدا</a>
+    <a href="#branches" data-i18n="branches">الفروع</a>
+    <a href="#contact" data-i18n="contact">تواصل معنا</a>
+  </nav>
+
+  <div class="actions">
+    <button class="icon-btn" id="searchBtn" aria-label="بحث" data-ar="بحث" data-en="Search">⌕</button>
+    <button class="lang-btn" id="langBtn">EN</button>
+    <button class="icon-btn login-trigger" id="loginBtn" aria-label="Login" title="تسجيل الدخول" data-ar="تسجيل الدخول" data-en="Sign in"><i class="fa-solid fa-circle-user" aria-hidden="true"></i></button>
+    <button class="icon-btn cart" id="cartBtn" aria-label="Cart">🛒<b id="cartCount">0</b></button>
+    <button class="menu" id="menuBtn">☰</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="hero-shade"></div>
+  <div class="hero-content">
+    <p class="eyebrow" data-i18n="brandName">زيدا كوفي</p>
+    <h1 data-i18n="heroTitle">قهوة لها<br><span>شخصية.</span></h1>
+    <p class="hero-copy" data-i18n="heroCopy">اختار قهوتك، اختار مزاجك، وخلي كل فنجان يحكي حكاية.</p>
+    <div class="hero-buttons">
+      <a href="#products" class="btn primary" data-i18n="explore">اكتشف المنتجات</a>
+      <a href="#story" class="btn light-outline" data-i18n="discover">اكتشف زيدا</a>
+    </div>
+  </div>
+</section>
+
+<section class="brand-strip" data-i18n="roastWords">قهوة • تحميص • تحضير • استمتع</section>
+
+<section class="section story-section" id="story">
+  <div class="section-label" data-i18n="storySectionLabel">01 — قصتنا</div>
+  <div class="story-grid">
+    <div class="reveal">
+      <p class="eyebrow" data-i18n="more">أكثر من مجرد قهوة</p>
+      <h2 data-i18n="storyTitle">كل حبة لها<br><em>شخصية.</em></h2>
+      <p class="muted" data-i18n="storyText">في زيدا بنهتم بالتفاصيل الصغيرة اللي بتفرق: الرائحة، التحميص، الطحن، وأول رشفة. هدفنا إنك تلاقي القهوة اللي تشبه مزاجك.</p>
+      <div class="stats">
+        <div><strong>05</strong><small data-i18n="stat1">تصنيفات قهوة</small></div>
+        <div><strong>04</strong><small data-i18n="stat2">أوزان مختلفة</small></div>
+        <div><strong>01</strong><small data-i18n="stat3">هوية زيدا</small></div>
+      </div>
+    </div>
+    <div class="story-card reveal">
+      <img src="Logo 2.jpeg" alt="ZEDA">
+      <div class="story-card-line"></div>
+      <p data-i18n="storyBadge">اختار قهوتك من عالم زيدا</p>
+    </div>
+  </div>
+</section>
+
+<section class="products-section" id="products">
+  <div class="section product-wrap">
+    <div class="section-heading reveal">
+      <div>
+        <div class="section-label" data-i18n="collectionSectionLabel">02 — المجموعة</div>
+        <h2 data-i18n="choose">اختار قهوتك بمزاج.</h2>
+      </div>
+      <p class="muted" data-i18n="productsIntro">مجموعة متنوعة من القهوة، مقسمة حسب ذوقك ومزاجك.</p>
+    </div>
+
+    <div class="category-tabs" id="categoryTabs"></div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+</section>
+
+<section class="experience-section" id="experience">
+  <div class="experience-content reveal">
+    <p class="eyebrow" data-i18n="experienceEyebrow">تجربة زيدا</p>
+    <h2 data-i18n="expTitle">كل فنجان<br><span>له حكاية.</span></h2>
+    <p data-i18n="expText">من أول رائحة البن لآخر رشفة، زيدا مصممة عشان تخلي لحظة القهوة مختلفة.</p>
+    <a href="#contact" class="btn primary" data-i18n="contactUs">تواصل معنا</a>
+  </div>
+</section>
+
+
+<section class="branches-section" id="branches">
+  <div class="section branch-wrap">
+    <div class="section-heading reveal">
+      <div>
+        <div class="section-label" data-i18n="locationsSectionLabel">03 — الفروع</div>
+        <h2 data-i18n="branchesTitle">فروع زيدا.</h2>
+      </div>
+      <p class="muted" data-i18n="branchesIntro">اختار الفرع الأقرب ليك وافتح الاتجاهات مباشرة.</p>
+    </div>
+
+    <div class="branches-grid">
+      <!-- لإضافة فرع جديد: انسخ كارت branch-card وعدّل الاسم والعنوان ورابط Google Maps -->
+      <article class="branch-card reveal">
+        <div class="branch-number">01</div>
+        <div class="branch-icon">⌖</div>
+        <h3 data-i18n="branch1Name">فرع زيدا — اكتب اسم الفرع</h3>
+        <p class="branch-address" data-i18n="branch1Address">اكتب عنوان الفرع هنا بالتفصيل.</p>
+        <div class="branch-meta">
+          <span>◷</span><span data-i18n="branchHours">يوميًا — اكتب مواعيد العمل</span>
+        </div>
+        <div class="branch-actions">
+          <a class="branch-btn primary-branch" href="https://www.google.com/maps/search/?api=1&query=ZEDA%20COFFEE" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="directions">الاتجاهات</span> ↗
+          </a>
+          <a class="branch-btn outline-branch" href="tel:+201551053724">
+            <span data-i18n="call">اتصل</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="branch-card reveal">
+        <div class="branch-number">02</div>
+        <div class="branch-icon">⌖</div>
+        <h3 data-i18n="branch2Name">فرع زيدا — اكتب اسم الفرع</h3>
+        <p class="branch-address" data-i18n="branch2Address">اكتب عنوان الفرع هنا بالتفصيل.</p>
+        <div class="branch-meta">
+          <span>◷</span><span data-i18n="branchHours">يوميًا — اكتب مواعيد العمل</span>
+        </div>
+        <div class="branch-actions">
+          <a class="branch-btn primary-branch" href="https://maps.app.goo.gl/fWfdpAwGvjsYaSGH7">
+            <span data-i18n="directions">الاتجاهات</span> ↗
+          </a>
+          <a class="branch-btn outline-branch" href="tel:+201551053724">
+            <span data-i18n="call">اتصل</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="branch-card reveal">
+        <div class="branch-number">03</div>
+        <div class="branch-icon">⌖</div>
+        <h3 data-i18n="branch3Name">فرع زيدا — اكتب اسم الفرع</h3>
+        <p class="branch-address" data-i18n="branch3Address">اكتب عنوان الفرع هنا بالتفصيل.</p>
+        <div class="branch-meta">
+          <span>◷</span><span data-i18n="branchHours">يوميًا — اكتب مواعيد العمل</span>
+        </div>
+        <div class="branch-actions">
+          <a class="branch-btn primary-branch" href="https://www.google.com/maps/search/?api=1&query=ZEDA%20COFFEE" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="directions">الاتجاهات</span> ↗
+          </a>
+          <a class="branch-btn outline-branch" href="tel:+201551053724">
+            <span data-i18n="call">اتصل</span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section contact-section" id="contact">
+  <div class="contact-box reveal">
+    <div>
+      <div class="section-label" data-i18n="contactSectionLabel">04 — تواصل معنا</div>
+      <h2 data-i18n="contactTitle">خلي القهوة<br><em>تجمعنا.</em></h2>
+      <p class="muted" data-i18n="contactText">للاستفسارات، الشراكات أو أي شيء متعلق بعالم زيدا.</p>
+    </div>
+    <form id="contactForm">
+      <input required data-ar="الاسم" data-en="Name" placeholder="الاسم">
+      <input required type="email" data-ar="البريد الإلكتروني" data-en="Email" placeholder="البريد الإلكتروني">
+      <textarea required rows="5" data-ar="رسالتك" data-en="Your message" placeholder="رسالتك"></textarea>
+      <button class="btn primary" type="submit" data-i18n="send">إرسال الرسالة</button>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">
+    <div class="footer-logo"><img src="Logo 2.jpeg" alt="ZEDA"></div>
+    <p data-i18n="footer">مصممة لعشاق القهوة.</p>
+  </div>
+  <div class="footer-links">
+    <a href="#home" data-i18n="home">الرئيسية</a>
+    <a href="#products" data-i18n="products">المنتجات</a>
+    <a href="#branches" data-i18n="branches">الفروع</a>
+    <a href="#contact" data-i18n="contact">تواصل معنا</a>
+    <a href="#" class="policy-link" data-policy="privacy" data-ar="سياسة الخصوصية" data-en="Privacy Policy" data-text-ar="سياسة الخصوصية" data-text-en="Privacy Policy">سياسة الخصوصية</a>
+    <a href="#" class="policy-link" data-policy="shipping" data-ar="الشحن والاسترجاع" data-en="Shipping & Returns" data-text-ar="الشحن والاسترجاع" data-text-en="Shipping & Returns">الشحن والاسترجاع</a>
+    <a href="#" class="policy-link" data-policy="terms" data-ar="الشروط والأحكام" data-en="Terms & Conditions" data-text-ar="الشروط والأحكام" data-text-en="Terms & Conditions">الشروط والأحكام</a>
+  </div>
+  <div class="social" aria-label="وسائل التواصل الاجتماعي">
+  <a href="https://www.instagram.com/zeda.coffee" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+  <a href="https://www.tiktok.com/@zedacoffee" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><i class="fa-brands fa-tiktok" aria-hidden="true"></i></a>
+  <a href="https://www.facebook.com/ZedaC0ffee/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+</div>
+  <small>© 2026 ZEDA COFFEE</small>
+  <button class="owner-entry" id="ownerEntry" type="button" aria-label="Owner access" title=""><i class="fa-solid fa-user-lock" aria-hidden="true"></i><span id="ownerUnread" class="owner-unread" aria-hidden="true">0</span></button>
+
+</footer>
+
+<div class="search-panel" id="searchPanel">
+  <button class="close" id="closeSearch" aria-label="إغلاق" data-ar="إغلاق" data-en="Close">×</button>
+  <div class="search-line">⌕ <input id="searchInput" data-ar="ابحث عن منتج..." data-en="Search for a product..." placeholder="ابحث عن منتج..."></div>
+  <div id="searchResults"></div>
+</div>
+
+<aside class="cart-drawer" id="cartDrawer">
+  <div class="drawer-head"><h3 data-i18n="cartTitle">سلة المشتريات</h3><button class="close" id="closeCart">×</button></div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-bottom">
+    <div><span data-i18n="total">الإجمالي</span><strong id="cartTotal">0 جنيه</strong></div>
+    <button class="btn primary full" id="checkout" data-i18n="checkout">إتمام الطلب</button>
+  </div>
+</aside>
+
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkoutModal" aria-hidden="true">
+  <div class="modal-card checkout-card" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <button class="modal-close" id="closeCheckout" aria-label="إغلاق" data-ar="إغلاق" data-en="Close">×</button>
+    <div class="modal-head">
+      <span class="modal-kicker">ZEDA COFFEE</span>
+      <h2 id="checkoutTitle" data-i18n="checkoutTitle">إتمام الطلب</h2>
+      <p data-i18n="checkoutIntro">راجع طلبك واكتب بيانات الاستلام أو التوصيل.</p>
+    </div>
+    <div class="checkout-layout">
+      <div class="checkout-summary">
+        <div class="summary-title" data-i18n="orderSummary">ملخص الطلب</div>
+        <div id="checkoutItems"></div>
+        <div class="summary-total"><span data-i18n="total">الإجمالي</span><strong id="checkoutTotal">0 جنيه</strong></div>
+      </div>
+      <form id="checkoutForm" class="checkout-form">
+        <div class="form-row">
+          <label><span data-i18n="fullName">الاسم بالكامل</span><input id="orderName" required data-ar="اسمك بالكامل" data-en="Your full name" placeholder="اسمك بالكامل"></label>
+          <label><span data-i18n="phone">رقم الموبايل</span><input id="orderPhone" type="tel" required data-ar="01xxxxxxxxx" data-en="01xxxxxxxxx" placeholder="01xxxxxxxxx"></label>
+        </div>
+        <label><span data-i18n="orderType">طريقة الاستلام</span>
+          <select id="orderType">
+            <option value="delivery" data-i18n="delivery">توصيل للعنوان</option>
+            <option value="pickup" data-i18n="pickup">استلام من الفرع</option>
+          </select>
+        </label>
+        <label><span data-i18n="emailOptional">البريد الإلكتروني (اختياري)</span><input id="orderEmail" type="email" placeholder="name@example.com"></label>
+        <label id="addressField"><span data-i18n="address">العنوان</span><input id="orderAddress" data-ar="المنطقة، الشارع، رقم المبنى" data-en="Area, street, building number" placeholder="المنطقة، الشارع، رقم المبنى"></label>
+        <label id="branchField" class="hidden-field"><span data-i18n="branch">الفرع</span>
+          <select id="orderBranch">
+            <option data-ar="فرع زيدا — اكتب اسم الفرع" data-en="ZEDA Branch — Add branch name">فرع زيدا — اكتب اسم الفرع</option>
+            <option data-ar="فرع زيدا — اكتب اسم الفرع" data-en="ZEDA Branch — Add branch name">فرع زيدا — اكتب اسم الفرع</option>
+            <option data-ar="فرع زيدا — اكتب اسم الفرع" data-en="ZEDA Branch — Add branch name">فرع زيدا — اكتب اسم الفرع</option>
+          </select>
+        </label>
+        <label><span data-i18n="paymentMethod">طريقة الدفع</span>
+          <select id="paymentMethod">
+            <option value="cash" data-i18n="cashOnDelivery">الدفع عند الاستلام</option>
+          </select>
+        </label>
+        <label><span data-i18n="notes">ملاحظات</span><textarea id="orderNotes" rows="3" data-ar="أي ملاحظات على الطلب..." data-en="Any notes about your order..." placeholder="أي ملاحظات على الطلب..."></textarea></label>
+        <button class="btn primary full" type="submit" data-i18n="sendOrder">إرسال الطلب إلى المتجر</button>
+        <small class="secure-note">🔒 <span data-i18n="secureNote">بياناتك تُحفظ على جهازك فقط، وسيتم فتح واتساب لإرسال الطلب.</span></small>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="loginModal" aria-hidden="true">
+  <div class="modal-card login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <button class="modal-close" id="closeLogin" aria-label="إغلاق" data-ar="إغلاق" data-en="Close">×</button>
+    <div class="login-mark">Z</div>
+    <div class="modal-head centered">
+      <span class="modal-kicker" data-i18n="welcome">أهلًا بك في زيدا</span>
+      <h2 id="loginTitle" data-i18n="loginTitle">تسجيل الدخول</h2>
+      <p data-i18n="loginIntro">احفظ بياناتك لتسهيل طلباتك القادمة.</p>
+    </div>
+    <form id="loginForm" class="login-form">
+      <label><span data-i18n="fullName">الاسم بالكامل</span><input id="loginName" required data-ar="اسمك بالكامل" data-en="Your full name" placeholder="اسمك بالكامل"></label>
+      <label><span data-i18n="email">البريد الإلكتروني</span><input id="loginEmail" type="email" required placeholder="name@example.com"></label>
+      <label><span data-i18n="phone">رقم الموبايل</span><input id="loginPhone" type="tel" required data-ar="01xxxxxxxxx" data-en="01xxxxxxxxx" placeholder="01xxxxxxxxx"></label>
+      <button class="btn primary full" type="submit" data-i18n="loginAction">حفظ البيانات والمتابعة</button>
+    </form>
+  </div>
+</div>
+
+
+<!-- Owner Dashboard -->
+<div class="modal-overlay owner-overlay" id="ownerModal" aria-hidden="true">
+  <div class="modal-card owner-card" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">
+    <button class="modal-close" id="closeOwner" aria-label="إغلاق" data-ar="إغلاق" data-en="Close">×</button>
+    <div id="ownerLoginView">
+      <div class="modal-head centered">
+        <span class="modal-kicker" data-i18n="privateArea">زيدا كوفي — منطقة خاصة</span>
+        <h2 id="ownerTitle" data-i18n="ownerLoginTitle">دخول المالك</h2>
+        <p data-i18n="ownerLoginDesc">أدخل رمز الدخول لعرض الطلبات.</p>
+      </div>
+      <form id="ownerLoginForm" class="owner-login-form">
+        <label><span data-i18n="ownerPin">رمز الدخول</span><input id="ownerPinInput" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+        <button class="btn primary full" type="submit" data-i18n="ownerLoginAction">دخول لوحة التحكم</button>
+        <p class="owner-error" id="ownerLoginError" aria-live="polite"></p>
+      </form>
+    </div>
+    <div id="ownerDashboardView" class="hidden-field">
+      <div class="owner-dashboard-head">
+        <div>
+          <span class="modal-kicker">ZEDA COFFEE</span>
+          <h2 data-i18n="dashboardTitle">لوحة تحكم المالك</h2>
+          <p data-i18n="dashboardSubtitle">متابعة وإدارة طلبات العملاء</p>
+        </div>
+        <button class="owner-logout" id="ownerLogout" data-i18n="ownerLogout">تسجيل الخروج</button>
+      </div>
+      <div class="owner-stats">
+        <div><small data-i18n="ordersTotal">كل الطلبات</small><strong id="ownerTotalCount">0</strong></div>
+        <div><small data-i18n="ordersNew">طلبات جديدة</small><strong id="ownerNewCount">0</strong></div>
+        <div><small data-i18n="ordersRevenue">إجمالي المبيعات</small><strong id="ownerRevenue">0 جنيه</strong></div>
+      </div>
+      <div class="owner-tools">
+        <input id="ownerSearch" type="search" data-ar="ابحث برقم الأوردر أو اسم العميل أو الهاتف" data-en="Search order, customer or phone" placeholder="ابحث برقم الأوردر أو اسم العميل أو الهاتف">
+        <select id="ownerStatusFilter">
+          <option value="all" data-i18n="allStatuses">كل الحالات</option>
+          <option value="new" data-i18n="statusNew">جديد</option>
+          <option value="preparing" data-i18n="statusPreparing">قيد التجهيز</option>
+          <option value="shipped" data-i18n="statusShipped">تم الشحن</option>
+          <option value="delivered" data-i18n="statusDelivered">تم التسليم</option>
+          <option value="cancelled" data-i18n="statusCancelled">ملغي</option>
+        </select>
+        <button id="ownerExport" class="owner-action" data-i18n="exportOrders">تصدير الطلبات</button>
+      </div>
+      <div id="ownerOrdersList" class="owner-orders-list"></div>
+      <p class="owner-storage-note" data-i18n="ownerStorageNote">تنبيه: الطلبات في هذه النسخة محفوظة على نفس المتصفح والجهاز فقط. يلزم ربط قاعدة بيانات سحابية لاستقبال طلبات جميع العملاء على أجهزة مختلفة.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Store Policies -->
+<div class="modal-overlay policy-overlay" id="policyModal" aria-hidden="true">
+  <div class="modal-card policy-card" role="dialog" aria-modal="true" aria-labelledby="policyTitle">
+    <button class="modal-close" id="closePolicy" aria-label="Close">×</button>
+    <div class="modal-head">
+      <span class="modal-kicker">ZEDA COFFEE</span>
+      <h2 id="policyTitle"></h2>
+    </div>
+    <div id="policyContent" class="policy-content"></div>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="toast" id="toast"></div>
+<script src="script.js"></script>
+<!-- Floating Contact Buttons -->
+<div class="floating-contact" aria-label="تواصل سريع" data-ar="تواصل سريع" data-en="Quick contact">
+  <a class="floating-contact-btn whatsapp" href="https://wa.me/201551053724" target="_blank" rel="noopener noreferrer" aria-label="تواصل معنا على واتساب" data-ar="تواصل معنا على واتساب" data-en="Contact us on WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.53 0 .2 5.33.2 11.88c0 2.09.55 4.13 1.59 5.93L.1 24l6.35-1.66a11.9 11.9 0 0 0 5.62 1.43h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.18-1.24-6.16-3.44-8.41ZM12.08 21.8h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.21-3.77.99 1.01-3.67-.23-.38a9.88 9.88 0 0 1-1.52-5.27C2.15 6.43 6.6 1.98 12.08 1.98c2.65 0 5.14 1.03 7.01 2.9a9.83 9.83 0 0 1 2.91 7.01c0 5.48-4.45 9.91-9.92 9.91Zm5.43-7.42c-.3-.15-1.78-.88-2.05-.98-.28-.1-.47-.15-.67.15-.2.3-.77.98-.94 1.18-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.46-.89-.79-1.49-1.76-1.67-2.06-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.91-2.22-.24-.58-.48-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5s1.07 2.9 1.22 3.1c.15.2 2.1 3.2 5.09 4.49.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.78-.73 2.03-1.43.25-.7.25-1.3.17-1.43-.07-.12-.27-.2-.57-.35Z"/>
+    </svg>
+  </a>
+  <a class="floating-contact-btn messenger" href="https://www.facebook.com/ZedaC0ffee/" target="_blank" rel="noopener noreferrer" aria-label="تواصل معنا على ماسنجر" data-ar="تواصل معنا على ماسنجر" data-en="Contact us on Messenger">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 1.8C5.94 1.8 1 6.42 1 12.11c0 3.25 1.63 6.18 4.22 8.03v2.47l2.28-1.25c1.39.45 2.91.69 4.5.69 6.06 0 11-4.62 11-10.31S18.06 1.8 12 1.8Zm1.09 13.83-2.8-2.99-5.47 2.99 6.02-6.39 2.73 2.99 5.54-2.99-6.02 6.39Z"/>
+    </svg>
+  </a>
+</div>
+</body>
+</html>
