@@ -768,3 +768,87 @@ window.addEventListener("load",()=>{applyLang();updateOwnerBadge();setTimeout(()
 
 const observer=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("visible")),{threshold:.12});
 setTimeout(()=>$$(".reveal").forEach(x=>observer.observe(x)),800);
+
+// ZEDA COFFEE — Customer order tracking
+const TRACKING_API = `${SUPABASE_URL}/functions/v1/dynamic-api`;
+
+const trackingForm = document.querySelector("#trackingForm");
+const trackingResult = document.querySelector("#trackingResult");
+
+if (trackingForm && trackingResult) {
+  const statusNames = {
+    new: "جديد",
+    preparing: "قيد التجهيز",
+    shipped: "تم الشحن",
+    delivered: "تم التسليم",
+    cancelled: "ملغي"
+  };
+
+  async function trackOrder(action) {
+    const orderNumber = document.querySelector("#trackingOrderNumber").value.trim();
+    const phone = document.querySelector("#trackingPhone").value.trim();
+
+    trackingResult.textContent = "جاري البحث عن طلبك...";
+
+    const response = await fetch(TRACKING_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY
+      },
+      body: JSON.stringify({ action, orderNumber, phone })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "تعذر تنفيذ الطلب");
+    }
+
+    return data;
+  }
+
+  function showTracking(data) {
+    trackingResult.replaceChildren();
+
+    const message = document.createElement("p");
+    message.textContent = data.success
+      ? `رقم الطلب: ${data.orderNumber} — الحالة: ${statusNames[data.status] || data.status}`
+      : (data.error || "حدث خطأ");
+    trackingResult.appendChild(message);
+
+    if (data.success && ["new", "preparing"].includes(data.status)) {
+      const cancelButton = document.createElement("button");
+      cancelButton.type = "button";
+      cancelButton.className = "btn primary";
+      cancelButton.textContent = "إلغاء الطلب";
+
+      cancelButton.addEventListener("click", async () => {
+        if (!confirm("هل أنت متأكد من إلغاء الطلب؟")) return;
+
+        cancelButton.disabled = true;
+
+        try {
+          const result = await trackOrder("cancel");
+          showTracking(result);
+        } catch (error) {
+          message.textContent = error.message;
+          cancelButton.disabled = false;
+        }
+      });
+
+      trackingResult.appendChild(cancelButton);
+    }
+  }
+
+  trackingForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    try {
+      const data = await trackOrder("track");
+      showTracking(data);
+    } catch (error) {
+      trackingResult.textContent = error.message;
+    }
+  });
+}
