@@ -323,63 +323,174 @@ sendOrderEmail(order,msg).catch(error => console.error("Email error:",error));  
   }
 };
 
-// Owner dashboard — local browser prototype. Change this PIN before sharing the site.
-const OWNER_PIN = "2580"; // Demo PIN only; client-side PIN is not secure authentication.
-const ORDERS_KEY = "zedaOrders";
+// Owner dashboard — Supabase Auth + database
 let ownerUnlocked = false;
-const getOrders = () => JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
-const saveOrders = rows => localStorage.setItem(ORDERS_KEY, JSON.stringify(rows));
+let ownerAccessToken = null;
+let ownerOrders = [];
+
+const getOrders = () => ownerOrders;
+const saveOrders = rows => { ownerOrders = rows; };
+
 const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const money = value => currency(value);
+
 const statusText = status => {
   const key = ({new:"statusNew",preparing:"statusPreparing",shipped:"statusShipped",delivered:"statusDelivered",cancelled:"statusCancelled"})[status] || "statusNew";
   return T[key][lang==="ar"?0:1];
 };
-function makeOrderNumber(){
-  const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
-  return `ZEDA-${stamp}-${Math.random().toString(36).slice(2,7).toUpperCase()}`;
+
+function mapSupabaseOrder(row) {
+  return {
+    id: row.id,
+    orderNo: row.order_number,
+    invoiceNo: row.invoice_number,
+    customer: {
+      name: row.customer_name,
+      phone: row.customer_phone,
+      email: row.customer_email
+    },
+    address: row.customer_address,
+    branch: row.pickup_branch,
+    fulfilment: row.fulfilment,
+    fulfilmentLabel: row.fulfilment === "pickup" ? text("استلام من الفرع","Pickup") : text("توصيل","Delivery"),
+    payment: row.payment_method,
+    paymentLabel: row.payment_method || "—",
+    notes: row.customer_notes,
+    items: (row.items || []).map(i => ({
+      name: i.name,
+      weight: i.weight,
+      qty: i.quantity,
+      unitPrice: i.unit_price,
+      lineTotal: i.line_total
+    })),
+    total: row.total,
+    status: row.status || "new",
+    createdAt: row.created_at,
+    seen: true
+  };
 }
-function updateOwnerBadge(){
-  const count = getOrders().filter(o=>o.status==="new" && !o.seen).length;
-  const badge=$("#ownerUnread"); if(badge) badge.textContent=count;
+
+async function loadOwnerOrders() {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc`, {
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": `Bearer ${ownerAccessToken}`
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
+
+  const rows = await response.json();
+  saveOrders(rows.map(mapSupabaseOrder));
 }
-function showOwnerModal(){
+
+function updateOwnerBadge() {
+  const count = getOrders().filter(o => o.status === "new").length;
+  const badge = $("#ownerUnread");
+  if (badge) badge.textContent = count;
+}
+
+function showOwnerModal() {
   openModal("#ownerModal");
   $("#ownerLoginView").classList.remove("hidden-field");
   $("#ownerDashboardView").classList.add("hidden-field");
-  $("#ownerPinInput").value="";
-  $("#ownerLoginError").textContent="";
-  ownerUnlocked=false;
+  $("#ownerEmailInput").value = "";
+  $("#ownerPasswordInput").value = "";
+  $("#ownerLoginError").textContent = "";
+  ownerUnlocked = false;
+  ownerAccessToken = null;
+  saveOrders([]);
+  updateOwnerBadge();
 }
-$("#ownerEntry").onclick=showOwnerModal;
-$("#closeOwner").onclick=()=>closeModal("#ownerModal");
-$("#ownerLoginForm").onsubmit=e=>{
+
+$("#ownerEntry").onclick = showOwnerModal;
+$("#closeOwner").onclick = () => closeModal("#ownerModal");
+
+$("#ownerLoginForm").onsubmit = async e => {
   e.preventDefault();
-  if($("#ownerPinInput").value!==OWNER_PIN){
-    $("#ownerLoginError").textContent=T.ownerWrongPin[lang==="ar"?0:1]; return;
+
+  const email = $("#ownerEmailInput").value.trim();
+  const password = $("#ownerPasswordInput").value;
+  const errorBox = $("#ownerLoginError");
+  const submitButton = $("#ownerLoginForm").querySelector('button[type="submit"]');
+
+  errorBox.textContent = "";
+  submitButton.disabled = true;
+  submitButton.textContent = text("جارٍ تسجيل الدخول...","Signing in...");
+
+  try {
+    const loginResponse = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    });
+
+    const loginData = await loginResponse.json();
+
+    if (!loginResponse.ok) {
+      throw new Error(loginData.msg || loginData.message || loginData.error_description || "Login failed");
+    }
+
+    ownerAccessToken = loginData.access_token;
+    await loadOwnerOrders();
+
+    ownerUnlocked = true;
+    $("#ownerLoginView").classList.add("hidden-field");
+    $("#ownerDashboardView").classList.remove("hidden-field");
+
+    updateOwnerBadge();
+    renderOwnerDashboard();
+
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+  } catch (error) {
+    console.error("Owner login error:", error);
+    ownerAccessToken = null;
+    ownerUnlocked = false;
+    saveOrders([]);
+    errorBox.textContent = text("تعذر تسجيل الدخول أو تحميل الطلبات. تأكدي من بيانات الدخول وصلاحيات المالك.","Login or order loading failed. Check your credentials and owner permissions.");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = T.ownerLoginAction[lang==="ar"?0:1];
   }
-  ownerUnlocked=true;
-  $("#ownerLoginView").classList.add("hidden-field");
-  $("#ownerDashboardView").classList.remove("hidden-field");
-  const rows=getOrders().map(o=>({...o,seen:true})); saveOrders(rows);
-  updateOwnerBadge(); renderOwnerDashboard();
-  if("Notification" in window && Notification.permission==="default") Notification.requestPermission();
 };
-$("#ownerLogout").onclick=()=>{
-  ownerUnlocked=false; $("#ownerDashboardView").classList.add("hidden-field");
+
+$("#ownerLogout").onclick = () => {
+  ownerUnlocked = false;
+  ownerAccessToken = null;
+  saveOrders([]);
+  updateOwnerBadge();
+  $("#ownerDashboardView").classList.add("hidden-field");
   $("#ownerLoginView").classList.remove("hidden-field");
+  $("#ownerEmailInput").value = "";
+  $("#ownerPasswordInput").value = "";
 };
-function renderOwnerDashboard(){
-  if(!ownerUnlocked)return;
-  const rows=getOrders().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
-  const total=rows.reduce((n,o)=>n+Number(o.total||0),0);
-  $("#ownerTotalCount").textContent=rows.length;
-  $("#ownerNewCount").textContent=rows.filter(o=>o.status==="new").length;
-  $("#ownerRevenue").textContent=money(total);
-  const query=($("#ownerSearch").value||"").toLowerCase().trim(), filter=$("#ownerStatusFilter").value;
-  const filtered=rows.filter(o=>(filter==="all"||o.status===filter) &&
-    [o.orderNo,o.invoiceNo,o.customer?.name,o.customer?.phone,o.customer?.email].join(" ").toLowerCase().includes(query));
-  $("#ownerOrdersList").innerHTML=filtered.length?filtered.map(o=>`
+
+function renderOwnerDashboard() {
+  if (!ownerUnlocked) return;
+
+  const rows = getOrders().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const total = rows.reduce((n,o) => n + Number(o.total || 0), 0);
+
+  $("#ownerTotalCount").textContent = rows.length;
+  $("#ownerNewCount").textContent = rows.filter(o => o.status === "new").length;
+  $("#ownerRevenue").textContent = money(total);
+
+  const query = ($("#ownerSearch").value || "").toLowerCase().trim();
+  const filter = $("#ownerStatusFilter").value;
+
+  const filtered = rows.filter(o =>
+    (filter === "all" || o.status === filter) &&
+    [o.orderNo,o.invoiceNo,o.customer?.name,o.customer?.phone,o.customer?.email].join(" ").toLowerCase().includes(query)
+  );
+
+  $("#ownerOrdersList").innerHTML = filtered.length ? filtered.map(o => `
     <article class="owner-order">
       <div class="owner-order-top">
         <div><strong>${safe(o.orderNo)}</strong><small>${safe(new Date(o.createdAt).toLocaleString(lang==="ar"?"ar-EG":"en-US"))}</small></div>
@@ -389,7 +500,7 @@ function renderOwnerDashboard(){
       <div class="owner-order-meta"><span>${safe(T.invoice[lang==="ar"?0:1])}: ${safe(o.invoiceNo)}</span><span>${o.items.length} ${safe(T.items[lang==="ar"?0:1])}</span></div>
       <div class="owner-order-controls">
         <select data-order-status="${safe(o.orderNo)}" aria-label="${safe(T.updateStatus[lang==="ar"?0:1])}">
-          ${["new","preparing","shipped","delivered","cancelled"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${safe(statusText(s))}</option>`).join("")}
+          ${["new","preparing","shipped","delivered","cancelled"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${safe(statusText(s))}</option>`).join("")}
         </select>
         <button class="owner-action" data-order-detail="${safe(o.orderNo)}">${safe(T.orderDetails[lang==="ar"?0:1])}</button>
         <button class="owner-action" data-order-print="${safe(o.orderNo)}">${safe(T.printInvoice[lang==="ar"?0:1])}</button>
@@ -403,24 +514,67 @@ function renderOwnerDashboard(){
         <p><b>${safe(T.paymentLabel[lang==="ar"?0:1])}:</b> ${safe(o.paymentLabel)}</p>
         <p><b>${safe(T.customerNotes[lang==="ar"?0:1])}:</b> ${safe(o.notes||"—")}</p>
         <p><b>${safe(T.items[lang==="ar"?0:1])}:</b></p>
-        <ul>${o.items.map(i=>`<li>${safe(i.name)} — ${weightText(i.weight)} × ${i.qty} = ${money(i.lineTotal)}</li>`).join("")}</ul>
+        <ul>${o.items.map(i => `<li>${safe(i.name)} — ${weightText(i.weight)} × ${i.qty} = ${money(i.lineTotal)}</li>`).join("")}</ul>
         <p class="owner-detail-total"><b>${safe(T.subtotal[lang==="ar"?0:1])}: ${money(o.total)}</b></p>
       </div>
-    </article>`).join(""):`<div class="owner-empty">${safe(T.noOrders[lang==="ar"?0:1])}</div>`;
+    </article>
+  `).join("") : `<div class="owner-empty">${safe(T.noOrders[lang==="ar"?0:1])}</div>`;
 }
-$("#ownerSearch").oninput=renderOwnerDashboard;
-$("#ownerStatusFilter").onchange=renderOwnerDashboard;
-$("#ownerOrdersList").addEventListener("change",e=>{
-  const id=e.target.dataset.orderStatus;if(!id)return;
-  const rows=getOrders(), order=rows.find(o=>o.orderNo===id);if(!order)return;
-  order.status=e.target.value;saveOrders(rows);renderOwnerDashboard();
-  toast(T.statusUpdated[lang==="ar"?0:1]);
+
+$("#ownerSearch").oninput = renderOwnerDashboard;
+$("#ownerStatusFilter").onchange = renderOwnerDashboard;
+
+$("#ownerOrdersList").addEventListener("change", async e => {
+  const orderNo = e.target.dataset.orderStatus;
+  if (!orderNo) return;
+
+  const order = getOrders().find(o => o.orderNo === orderNo);
+  if (!order) return;
+
+  const newStatus = e.target.value;
+  e.target.disabled = true;
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/orders?order_number=eq.${encodeURIComponent(orderNo)}`,
+      {
+        method: "PATCH",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${ownerAccessToken}`,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({ status: newStatus })
+      }
+    );
+
+    if (!response.ok) throw new Error(await response.text());
+
+    order.status = newStatus;
+    saveOrders(getOrders());
+    renderOwnerDashboard();
+    updateOwnerBadge();
+    toast(T.statusUpdated[lang==="ar"?0:1]);
+  } catch (error) {
+    console.error("Order status update error:", error);
+    toast(text("تعذر تحديث حالة الطلب. حاولي مرة أخرى.","Could not update order status. Please try again."));
+    renderOwnerDashboard();
+  }
 });
-$("#ownerOrdersList").addEventListener("click",e=>{
-  const detail=e.target.closest("[data-order-detail]")?.dataset.orderDetail;
-  if(detail){$("#detail-"+CSS.escape(detail)).classList.toggle("hidden-field");return;}
-  const print=e.target.closest("[data-order-print]")?.dataset.orderPrint;
-  if(print){const o=getOrders().find(x=>x.orderNo===print);if(o)printOrder(o);}
+
+$("#ownerOrdersList").addEventListener("click", e => {
+  const detail = e.target.closest("[data-order-detail]")?.dataset.orderDetail;
+  if (detail) {
+    $("#detail-" + CSS.escape(detail)).classList.toggle("hidden-field");
+    return;
+  }
+
+  const print = e.target.closest("[data-order-print]")?.dataset.orderPrint;
+  if (print) {
+    const order = getOrders().find(x => x.orderNo === print);
+    if (order) printOrder(order);
+  }
 });
 function printOrder(o){
   const w=window.open("","_blank");if(!w)return;
