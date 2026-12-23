@@ -300,8 +300,7 @@ async function saveOrderToSupabase(order) {
     throw new Error(error);
   }
 
-  return await response.json();
-}
+return true;}
 $("#checkoutForm").onsubmit=async e=>{
   e.preventDefault();
   if(!cart.length)return toast(text("السلة فارغة","Your cart is empty"));
