@@ -253,8 +253,7 @@
             <option value="pickup" data-i18n="pickup">استلام من الفرع</option>
           </select>
         </label>
-        <label><span data-i18n="emailOptional">البريد الإلكتروني (اختياري)</span><input id="orderEmail" type="email" placeholder="name@example.com"></label>
-        <label id="addressField"><span data-i18n="address">العنوان</span><input id="orderAddress" data-ar="المنطقة، الشارع، رقم المبنى" data-en="Area, street, building number" placeholder="المنطقة، الشارع، رقم المبنى"></label>
+<label><span data-i18n="emailRequired">البريد الإلكتروني (إجباري)</span><input id="orderEmail" type="email" required autocomplete="email" placeholder="name@example.com"></label>        <label id="addressField"><span data-i18n="address">العنوان</span><input id="orderAddress" data-ar="المنطقة، الشارع، رقم المبنى" data-en="Area, street, building number" placeholder="المنطقة، الشارع، رقم المبنى"></label>
         <label id="branchField" class="hidden-field"><span data-i18n="branch">الفرع</span>
           <select id="orderBranch">
             <option data-ar="فرع زيدا — اكتب اسم الفرع" data-en="ZEDA Branch — Add branch name">فرع زيدا — اكتب اسم الفرع</option>
