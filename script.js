@@ -552,6 +552,18 @@ $("#ownerOrdersList").addEventListener("change", async e => {
     if (!response.ok) throw new Error(await response.text());
 
     order.status = newStatus;
+    if (newStatus === "shipped" || newStatus === "delivered") {
+  const customerEmail = order.customer?.email;
+  const customerName = order.customer?.name || "عميل زيدا";
+  const message = newStatus === "shipped"
+    ? `أهلًا ${customerName} ❤️ طلبك رقم ${orderNo} تم شحنه، وهيوصلك قريب. شكرًا لثقتك في ZEDA COFFEE ☕`
+    : `أهلًا ${customerName} ❤️ تم تسليم طلبك رقم ${orderNo} بنجاح. نتمنى تجربتك مع زيدا تكون عجبتك ☕`;
+
+  console.log("ZEDA customer notification prepared:", {
+    email: customerEmail,
+    message
+  });
+}
     saveOrders(getOrders());
     renderOwnerDashboard();
     updateOwnerBadge();
