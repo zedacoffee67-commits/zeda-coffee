@@ -568,6 +568,35 @@ $("#ownerOrdersList").addEventListener("change", async e => {
     renderOwnerDashboard();
     updateOwnerBadge();
     toast(T.statusUpdated[lang==="ar"?0:1]);
+    if (["shipped", "delivered"].includes(newStatus)) {
+  try {
+    const notificationResponse = await fetch(
+      `${SUPABASE_URL}/functions/v1/send-order-update`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${ownerAccessToken}`
+        },
+        body: JSON.stringify({
+          orderNumber: orderNo,
+          status: newStatus
+        })
+      }
+    );
+
+    const notificationResult = await notificationResponse.json();
+
+    if (!notificationResponse.ok) {
+      console.error("ZEDA email notification error:", notificationResult);
+    } else {
+      console.log("ZEDA test email sent successfully:", notificationResult);
+    }
+  } catch (emailError) {
+    console.error("ZEDA email notification failed:", emailError);
+  }
+}
   } catch (error) {
     console.error("Order status update error:", error);
     toast(text("تعذر تحديث حالة الطلب. حاولي مرة أخرى.","Could not update order status. Please try again."));
